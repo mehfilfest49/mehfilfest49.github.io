@@ -1448,7 +1448,7 @@ const R={
   addProg(S,a,m){if(!ADM(m))return;a.id=sid(a.id);const n=String(a.n||"").trim().slice(0,60);if(!n||!a.id||pOf(S,a.id))return;
     if(!S.cfg.cats.some(c=>c.id===a.cat)||!S.cfg.stages.some(s=>s.id===a.stage)||!S.cfg.subs.some(s=>s.id===a.sf))return;
     const p={id:a.id,n,cat:a.cat,sf:a.sf,stage:a.stage,topic:!!a.topic,judges:(a.judges||[]).map(sid).filter(Boolean).slice(0,7),parts:[],marks:{},subm:{},topics:{},status:"pending"};
-    S.progs.push(p);placeOne(S,p);addLog(S,m,`Programme added: ${n}`)},
+    S.progs.push(p);if(!S.cfg.manual)placeOne(S,p);addLog(S,m,`Programme added: ${n}`)},
   editProg(S,a,m){if(!ADM(m))return;const p=pOf(S,a.id);if(!p)return;const n=String(a.n||"").trim().slice(0,60);if(n)p.n=n;
     if(a.stage&&a.stage!==p.stage&&S.cfg.stages.some(s=>s.id===a.stage)){p.stage=a.stage;const sl=slotOfS(S,p.id);if(sl)sl.stage=a.stage}
     if(a.sf&&S.cfg.subs.some(s=>s.id===a.sf))p.sf=a.sf;
@@ -1457,7 +1457,10 @@ const R={
     addLog(S,m,`Programme updated: ${p.n}`)},
   delProg(S,a,m){if(!ADM(m))return;const p=pOf(S,a.id);if(!p||marked(p)||p.status!=="pending")return;
     S.progs=S.progs.filter(x=>x.id!==p.id);S.sched=S.sched.filter(s=>s.pid!==p.id);S.appeals=S.appeals.filter(x=>x.pid!==p.id);addLog(S,m,`Programme removed: ${p.n}`)},
-  autoSched(S,a,m){if(!ADM(m))return;autoPlace(S);addLog(S,m,"Schedule built automatically")},
+  autoSched(S,a,m){if(!ADM(m))return;autoPlace(S);S.cfg.manual=false;addLog(S,m,"Schedule built automatically")},
+  clearSched(S,a,m){if(!ADM(m))return;S.sched=[];S.cfg.manual=true;addLog(S,m,"Schedule cleared. Manual mode")},
+  placeProg(S,a,m){if(!ADM(m))return;const p=pOf(S,a.pid);if(!p)return;const t=Math.round(+a.t);if(!(t>=0&&t<1440))return;const day=Math.min(S.cfg.days,Math.max(1,Math.round(+a.day)||1));const stage=S.cfg.stages.some(x=>x.id===a.stage)?a.stage:p.stage;p.stage=stage;S.sched=S.sched.filter(s=>s.pid!==p.id);S.sched.push({pid:p.id,stage,day,t})},
+  unplace(S,a,m){if(!ADM(m))return;S.sched=S.sched.filter(s=>s.pid!==a.pid)},
   setTime(S,a,m){if(!ADM(m))return;const s=slotOfS(S,a.pid);if(!s)return;const t=Math.round(+a.t);if(!(t>=0&&t<1440))return;s.day=Math.min(S.cfg.days,Math.max(1,Math.round(+a.day)||1));s.t=t},
   marks(S,a,m,op){const p=pOf(S,a.pid);if(!p||p.status!=="pending"||!p.parts.length)return;let j="";
     if(m.role==="judge"){j=m.u;if(!p.judges.includes(j))return}else if(ADM(m)){j=sid(a.j);if(!j||(j!=="adm"&&!p.judges.includes(j))||(j==="adm"&&!p.judges.includes("adm")&&p.judges.length))return}else return;
