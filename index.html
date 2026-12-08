@@ -2833,6 +2833,13 @@ function PUBLIC_VIEW(){const pv=PUBV||{};
   <div class="gut wrap" style="padding-block:0 48px">${b}</div>
   <footer class="foot gut"><div class="in wrap" style="justify-content:center"><span style="display:flex;align-items:center;gap:8px">${mark(20)} Powered by Mehfil</span></div></footer>`}
 function afterPub(){}
+  /* ===== Public site options: My result, ID card, Posters, Certificates ===== */
+const blankFest0=blankFest;
+blankFest=function(id,name){const S=blankFest0(id,name);Object.assign(S.site.sec,{me:1,id:1,poster:1,cert:1});return S};
+const PGSITE0=PG.site;
+PG.site=function(){const h=PGSITE0(),s=D.site.sec;
+  const x=[["me","My result search box"],["id","ID card"],["poster","Posters"],["cert","Certificates"]].map(([k,l])=>`<label class="chk"><input type="checkbox" id="ws_${k}" ${s[k]?"checked":""}>${l}</label>`).join("");
+  return h.replace(/(<label class="chk"><input type="checkbox" id="ws_verify"[^>]*>Certificate check<\/label>)/,m=>m+x)};
 function meFind(){const e=document.getElementById("mc");PUBV.me=((e&&e.value)||"").trim();paint()}
 function meTab(S,hideRes){const q=String((PUBV&&PUBV.me)||"").trim();
   const box=`<div class="panel" style="margin-top:20px;max-width:640px"><h3>Find your result</h3><p class="hint">Type the chest number printed on your ID card.</p><div class="row"><label class="f">Chest number<input id="mc" inputmode="numeric" maxlength="6" value="${esc(q)}" placeholder="e.g. 214" onkeydown="if(event.key==='Enter')meFind()"></label><button class="btn" onclick="meFind()">Show</button></div></div>`;
