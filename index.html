@@ -2833,6 +2833,25 @@ function PUBLIC_VIEW(){const pv=PUBV||{};
   <div class="gut wrap" style="padding-block:0 48px">${b}</div>
   <footer class="foot gut"><div class="in wrap" style="justify-content:center"><span style="display:flex;align-items:center;gap:8px">${mark(20)} Powered by Mehfil</span></div></footer>`}
 function afterPub(){}
+  /* ===== My result, part 2: search bar and poster helpers ===== */
+document.head.insertAdjacentHTML("beforeend",`<style>.mebar{display:flex;justify-content:flex-end;margin-bottom:14px}.mebar form{display:flex;align-items:center;gap:8px;width:min(290px,100%);padding:4px 4px 4px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.mebar input{flex:1;min-width:0;width:auto;padding:8px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;font:600 14px var(--body)}.mebar input::placeholder{color:rgba(255,255,255,.85)}.mebar input:focus{outline:none;border:0;box-shadow:none}.mebar button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#14241f;display:grid;place-items:center;cursor:pointer}</style>`);
+function meBar(){const q=esc((PUBV&&PUBV.me)||"");return `<div class="mebar"><form onsubmit="event.preventDefault();meFind()"><svg class="i" viewBox="0 0 24 24" style="color:#fff" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input id="mc" inputmode="numeric" maxlength="6" value="${q}" placeholder="My result · chest no." aria-label="My result. Type your chest number"><button type="submit" aria-label="Show my result">${ic("arrow",16)}</button></form></div>`}
+const PUBVIEW0=PUBLIC_VIEW;
+PUBLIC_VIEW=function(){const S0=pubS();if(PUBV&&S0&&S0.site&&!S0.site.sec.me&&PUBV.tab==="me")PUBV.tab="results";
+  let h=PUBVIEW0();if(h.indexOf('class="pub-top"')<0)return h;
+  h=h.replace(/<button aria-current="(?:true|false)" onclick="PUBV\.tab='me';paint\(\)">My result<\/button>/,"");
+  return S0&&S0.site&&S0.site.sec.me?h.replace(/<div class="pub-top"[^>]*><div class="in gut wrap">/,m=>m+meBar()):h};
+meFind=function(){const e=document.getElementById("mc");PUBV.me=((e&&e.value)||"").trim();PUBV.mv="";PUBV.tab="me";paint();window.scrollTo({top:0,behavior:"smooth"})};
+function meGo(v){PUBV.mv=v;paint()}
+let ME_DEPTH=0,ME_OLD=null;
+async function withS(S,fn){if(PUBV&&PUBV.preview)return fn();if(!ME_DEPTH)ME_OLD=D;ME_DEPTH++;D=S;try{return await fn()}finally{ME_DEPTH--;if(!ME_DEPTH)D=ME_OLD}}
+async function mePosters(){const pv=PUBV,S=pubS(),W=pv&&pv.mePW;if(!S||!W||!W.length)return;
+  await withS(S,async()=>{for(let i=0;i<W.length;i++){const cv=document.getElementById("mp_"+i);if(!cv)continue;await renderPoster(cv,W[i]);if((S.tpl.poster||0)<3){await new Promise(r=>setTimeout(r,500));const c2=document.getElementById("mp_"+i);if(c2)await renderPoster(c2,W[i])}}})}
+afterPub=function(){if(PUBV&&PUBV.tab==="me"&&PUBV.mv==="poster")mePosters()};
+function mePosterSave(i,share){const cv=document.getElementById("mp_"+i);if(!cv)return;const base=String((PUBV&&PUBV.meName)||"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"poster",nm=base+"-"+(i+1)+"-mehfil.png";
+  cv.toBlob(async b=>{if(!b)return;const f=new File([b],nm,{type:"image/png"});
+    if(share){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Congratulations!"});return}}catch(e){if(e.name==="AbortError")return}toast("Sharing isn't available here. The image will be downloaded instead.")}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")}
   /* ===== Public site options: My result, ID card, Posters, Certificates ===== */
 const blankFest0=blankFest;
 blankFest=function(id,name){const S=blankFest0(id,name);Object.assign(S.site.sec,{me:1,id:1,poster:1,cert:1});return S};
