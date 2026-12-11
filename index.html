@@ -2833,6 +2833,27 @@ function PUBLIC_VIEW(){const pv=PUBV||{};
   <div class="gut wrap" style="padding-block:0 48px">${b}</div>
   <footer class="foot gut"><div class="in wrap" style="justify-content:center"><span style="display:flex;align-items:center;gap:8px">${mark(20)} Powered by Mehfil</span></div></footer>`}
 function afterPub(){}
+  /* ===== New poster design: Polaroid ===== */
+POSTER_TPLS.push(["Polaroid",6]);
+function coverRect(x,im,rx,ry,rw,rh){x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();const k=Math.max(rw/im.width,rh/im.height),w=im.width*k,h=im.height*k;x.imageSmoothingQuality="high";x.drawImage(im,rx+(rw-w)/2,ry+(rh-h)*.3,w,h);x.restore()}
+NEWPOSTERS[6]=function(x,W,ph,lg){const L=posterLines(W),col=brandSolid(teamOf(W.c.team).color),bg=mixC(col,"#ffffff",.9),dk=mixC(col,"#000000",.6),fest=String(D.site.title||D.name||"").toUpperCase();
+  x.fillStyle=bg;x.fillRect(0,0,1080,1350);
+  x.textAlign="center";x.fillStyle=dk;fitFont(x,fest,'800 $px Sora, sans-serif',34,lg?700:900,20);x.fillText(fest,540,96);
+  if(lg)pLogo(x,lg,100,88,46,null);
+  x.save();x.translate(540,575);x.rotate(-.05);
+  x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle="#fff";x.fillRect(-320,-380,640,760);
+  x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetY=0;
+  x.fillStyle="#E6E0D2";x.fillRect(-290,-350,580,540);
+  if(ph)coverRect(x,ph,-290,-350,580,540);
+  else{x.save();x.beginPath();x.rect(-290,-350,580,540);x.clip();x.fillStyle="#B8AF99";x.beginPath();x.arc(0,-190,86,0,7);x.fill();x.beginPath();x.ellipse(0,40,170,130,0,0,7);x.fill();x.restore()}
+  x.fillStyle=dk;fitFont(x,W.c.name,'400 $px "Great Vibes", cursive',84,560,44);x.fillText(W.c.name,0,300);
+  x.restore();
+  x.save();x.translate(840,262);x.rotate(.18);x.fillStyle="#fff";x.beginPath();x.arc(0,0,112,0,7);x.fill();x.fillStyle=col;x.beginPath();x.arc(0,0,102,0,7);x.fill();
+  x.fillStyle="#fff";x.font='800 82px Sora, sans-serif';x.fillText(ordn(W.r.rank),0,18);x.font='700 26px Manrope, sans-serif';x.fillText("PLACE",0,60);x.restore();
+  x.fillStyle=dk;const l1=`${L.prog} · ${L.cat}`;fitFont(x,l1,'800 $px Sora, sans-serif',46,940,26);x.fillText(l1,540,1056);
+  x.fillStyle=mixC(col,"#000000",.35);const l2=`Team ${L.team}${L.g?" · Grade "+L.g:""}`;fitFont(x,l2,'600 $px Manrope, sans-serif',34,940,20);x.fillText(l2,540,1106);
+  x.fillStyle=dk;x.font='italic 500 40px Manrope, sans-serif';wrapText(x,greetText(D),860).slice(0,4).forEach((t,i)=>x.fillText(t,540,1186+i*52));
+  x.textAlign="left"};
   /* ===== New poster designs: base + Diagonal ===== */
 var NEWPOSTERS=NEWPOSTERS||{};
 POSTER_TPLS.push(["Diagonal",5]);
