@@ -3229,5 +3229,35 @@ function mountFQ(){if(document.getElementById("fqFab"))return;try{FQ.cid=localSt
 mountFQ();
 
 </script>
+  <script>
+try{
+POSTER_TPLS.push(["Bold type",7]);
+R.tpl=function(S,a,m){if(!ADM(m))return;if(a.cert!=null)S.tpl.cert=Math.abs(+a.cert)%16;if(a.poster!=null)S.tpl.poster=Math.abs(+a.poster)%16;if(a.id!=null)S.tpl.id=Math.abs(+a.id)%8};
+NEWPOSTERS[7]=function(x,W,ph,lg){const L=posterLines(W),rk=W.r.rank,acc=rk===1?"#FFE14D":rk===2?"#D5DAE3":"#F0A36B",fest=String(D.site.title||D.name||"").toUpperCase();
+  x.fillStyle="#111111";x.fillRect(0,0,1080,1350);x.textAlign="left";
+  let fx=70;if(lg){pLogo(x,lg,114,104,44,null);fx=180}
+  x.fillStyle="#9A9A9A";fitFont(x,fest,'700 $px Manrope, sans-serif',30,1010-fx,18);x.fillText(fest,fx,114);
+  x.fillStyle=acc;fitFont(x,ordn(rk).toUpperCase(),'800 $px Sora, sans-serif',330,600,180);x.fillText(ordn(rk).toUpperCase(),62,470);
+  x.fillStyle="#ffffff";x.font='700 50px Manrope, sans-serif';try{x.letterSpacing="18px"}catch(e){}x.fillText("PLACE",70,545);try{x.letterSpacing="0px"}catch(e){}
+  x.fillStyle=acc;x.beginPath();x.arc(850,330,168,0,7);x.fill();
+  if(ph)drawCover(x,ph,850,330,158);else drawPerson(x,850,330,158,"#2A2A2A","#8A8A8A");
+  x.fillStyle="#ffffff";fitFont(x,W.c.name,'800 $px Sora, sans-serif',80,940,40);x.fillText(W.c.name,70,700);
+  x.fillStyle="#B5B5B5";const l1=`${L.prog} · ${L.cat}`.toUpperCase();fitFont(x,l1,'600 $px Manrope, sans-serif',36,940,22);x.fillText(l1,70,764);
+  x.fillStyle=acc;const l2=`TEAM ${L.team}${L.g?" · GRADE "+L.g:""}`.toUpperCase();fitFont(x,l2,'700 $px Manrope, sans-serif',34,940,22);x.fillText(l2,70,816);
+  x.fillStyle="#3A3A3A";x.fillRect(70,868,940,4);
+  x.fillStyle="#D6D6D6";x.font='italic 500 42px Manrope, sans-serif';wrapText(x,greetText(D),940).slice(0,5).forEach((t,i)=>x.fillText(t,70,950+i*58));
+  x.fillStyle=acc;x.fillRect(0,1290,1080,60);x.fillStyle="#111111";x.textAlign="center";fitFont(x,fest,'800 $px Sora, sans-serif',30,980,18);x.fillText(fest,540,1330);x.textAlign="left"};
+var greetOld=function(cv,tpl,W){const x=cv.getContext("2d"),g=greetText(D);x.save();x.textAlign="center";
+  if(tpl===3){x.fillStyle="#E9DDB8";x.font='italic 500 26px Manrope, sans-serif';wrapText(x,g,860).slice(0,2).forEach((t,i)=>x.fillText(t,540,1152+i*30))}
+  else if(tpl===4){const L=posterLines(W),t=(D.brand&&/^#[0-9A-Fa-f]{6}$/.test(D.brand.color||""))?brandSolid(D.brand.color):"#1E3A8A",dk=mixC(t,"#000000",.35);
+    x.fillStyle="#fff";x.fillRect(120,1000,840,162);
+    x.fillStyle="#1F2A44";x.font="500 34px Manrope, sans-serif";wrapText(x,`For securing ${L.place} in ${L.prog} · ${L.cat}${L.g?` with ${L.g} Grade`:""}, representing team ${L.team}.`,780).slice(0,2).forEach((l,i)=>x.fillText(l,540,1048+i*44));
+    x.fillStyle=dk;x.font="italic 500 32px Manrope, sans-serif";wrapText(x,g,780).slice(0,2).forEach((l,i)=>x.fillText(l,540,1142+i*40))}
+  else{x.fillStyle="rgba(255,255,255,.95)";x.font='italic 500 25px Manrope, sans-serif';wrapText(x,g,900).slice(0,2).forEach((t,i)=>x.fillText(t,540,1040+i*30))}
+  x.restore()};
+var RP2=renderPoster;
+renderPoster=async function(cv,W){await RP2(cv,W);if(!cv||!W)return;const tpl=D.tpl.poster||0;if(NEWPOSTERS[tpl])return;try{greetOld(cv,tpl,W)}catch(e){}};
+}catch(e){console.warn("Mehfil part 1 failed",e)}
+</script>
 </body>
 </html>
