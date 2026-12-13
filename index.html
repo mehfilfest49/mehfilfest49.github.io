@@ -3283,5 +3283,20 @@ PG.docs=function(){var h=PGDOCS0();if(UI.dt!=="id"||scope()||isFree())return h;
 PG.docs.after=PGDOCS0.after;
 }catch(e){console.warn("Mehfil part 3 failed",e)}
 </script>
+  <script>
+try{
+document.head.insertAdjacentHTML("beforeend",`<style>.fq-fab .mark,.fq-av .mark{animation:fqspin 5s linear infinite}@keyframes fqspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.fq-fab .mark,.fq-av .mark{animation:none}}</style>`);
+var FQ_JOKES_EN=["Ha! My lips are sealed tighter than the judges' mark sheets before the results. 🤐 Ask me about the schedule, stages or results instead!","Nice try, detective! 🕵️ Secrets are the one thing I never share, not even for a plate of biriyani. Ask me about the fest instead!","That one is top secret. Even my circuits are blushing. 😄 How about a question on programmes, timings or points?"];
+var FQ_JOKES_ML=["ഹഹ! ഇത് പറഞ്ഞാൽ എന്റെ സർക്യൂട്ടുകൾ പിണങ്ങും 😄 ഫലം വരും മുമ്പുള്ള ജഡ്ജിന്റെ മാർക്ക് ഷീറ്റ് പോലെ ഇത് രഹസ്യമാണ്. സമയം, സ്റ്റേജ്, ഫലം എന്നിവ ചോദിച്ചോളൂ!","ബിരിയാണി തന്നാലും ഇത് ഞാൻ പറയില്ല! 🤐 ഫെസ്റ്റിനെക്കുറിച്ച് എന്തെങ്കിലും ചോദിക്കൂ.","ഇത് അതീവ രഹസ്യമാണ് ഡിറ്റക്ടീവേ! 🕵️ പരിപാടികൾ, സമയം, പോയിന്റ് എന്നിവയെക്കുറിച്ച് ചോദിച്ചാൽ ഞാൻ ഹാപ്പി."];
+function fqPrivate(q){var s=String(q).toLowerCase();
+  if(/password|പാസ്\u200c?വേഡ്/.test(s)&&/(length|characters?|minimum|letters|rule|forgot|forget|change|reset|new password|how (do|to|can)|മാറ്റ|മറന്ന|എങ്ങനെ)/.test(s))return false;
+  return /(password|passcode|secret code|master login|admin login|api ?key|coupon ?(id|code)s?|owner'?s? ?(name|phone|number|mobile|email|address)|(name|phone|number|mobile|email|address) of (the )?(owner|developer|creator|admin)|who (owns|owned) (this|mehfil|the site)|phone number|mobile number|whatsapp number|email (id|address)|home address|where (does|do) \w+ live|bank (account|details)|upi id|aadhaar|aadhar|salary|source code|database|hack)/.test(s)||/(പാസ്\u200c?വേഡ്|ഫോൺ നമ്പർ|മൊബൈൽ നമ്പർ|വാട്സാപ്പ് നമ്പർ|വിലാസം|ഉടമ|ഉടമസ്ഥ|കൂപ്പൺ ?(ഐഡി|കോഡ്)|ഹാക്ക്)/.test(s)}
+var fqAsk0=fqAsk;
+fqAsk=async function(q){q=String(q||"").trim().slice(0,500);if(!q||FQ.busy)return;
+  if(!fqPrivate(q))return fqAsk0(q);
+  FQ.msgs.push({r:"u",t:q});FQ.busy=true;fqRender();await new Promise(function(r){setTimeout(r,600)});
+  var J=/[\u0d00-\u0d7f]/.test(q)?FQ_JOKES_ML:FQ_JOKES_EN;FQ.busy=false;FQ.msgs.push({r:"a",t:J[Math.floor(Math.random()*J.length)]});fqRender()};
+}catch(e){console.warn("Mehfil FESTIQ part 1 failed",e)}
+</script>
 </body>
 </html>
