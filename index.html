@@ -3373,5 +3373,63 @@ var fqChips1=fqChips;
 fqChips=function(){var base=fqChips1(),S=fqS();if(!S||!S.progs||!S.progs.length)return base;return["What's next?","Who is leading?","Latest news"].concat(base).slice(0,6)};
 }catch(e){console.warn("Mehfil FESTIQ part 2 failed",e)}
 </script>
+  <script>
+try{
+var fzEd=function(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+var fzTok=function(q){return String(q).toLowerCase().replace(/(.)\1{2,}/g,"$1$1").split(/[^a-z0-9\u0d00-\u0d7f]+/).filter(Boolean)};
+var fzMl=function(s){return /[\u0d00-\u0d7f]/.test(s)};
+var fzMatch=function(t,w){if(t===w)return true;if(fzMl(w))return t.indexOf(w)>=0;var a=t.length,b=w.length,m=Math.min(a,b);if(a>=4&&b>=4&&(w.indexOf(t)===0||t.indexOf(w)===0))return true;var tol=m<5?0:m<8?1:2;return tol>0&&Math.abs(a-b)<=tol&&fzEd(t,w)<=tol};
+var FZ={next:["next","upcoming","now","current","currently","ongoing","running","soon","later","adutha","aduthath","ippol","ippo","ini","അടുത്ത","ഇനി","ഇപ്പോ","നടക്കുന്ന"],
+ lead:["leaderboard","standing","standings","point","points","score","scores","leading","winning","ahead","ranking","munnil","munnilulla","പോയിന്റ്","മുന്നിൽ","ലീഡ്","സ്കോർ"],
+ res:["result","results","winner","winners","won","win","topper","toppers","position","place","phalam","vijayi","jayichu","jayicha","ഫലം","റിസൾട്ട്","വിജയി","ജയിച്ച","ഒന്നാം","രണ്ടാം","മൂന്നാം","സ്ഥാനം"],
+ sch:["when","time","timing","timings","schedule","timetable","start","starts","stage","venue","where","hall","slot","eppo","eppol","samayam","vedhi","evide","സമയം","എപ്പോ","സ്റ്റേജ്","വേദി","ഷെഡ്യൂൾ","എവിടെ","നടക്കും"],
+ news:["news","announcement","announcements","notice","update","updates","latest","vartha","varthakal","ariyippu","വാർത്ത","അറിയിപ്പ്"],
+ cnt:["many","total","count","ethra","എത്ര"]};
+var FZC={next:"next",lead:"points",res:"result",sch:"when",news:"news",cnt:"how many"};
+var fzCanon=function(q){var S=fqS();if(!S||!S.progs)return"";var pw=[];
+  S.progs.forEach(function(p){fzTok(p.n).forEach(function(w){if(w.length>=4&&pw.indexOf(w)<0)pw.push(w)})});
+  S.cfg.stages.forEach(function(x){fzTok(x.name).forEach(function(w){if(w.length>=4&&pw.indexOf(w)<0)pw.push(w)})});
+  var out=[];fzTok(q).forEach(function(t){if(/^\d+$/.test(t)){out.push(t);return}
+    var k0=null,ph=null,k;for(k in FZ){if(FZ[k].some(function(w){return fzMatch(t,w)})){k0=k;break}}
+    if(t.length>=4)pw.some(function(w){if(fzMatch(t,w)){ph=w;return true}return false});
+    if(k0)out.push(FZC[k0]);out.push(ph||t)});
+  return out.join(" ")};
+var fqLive0=fqLive;
+fqLive=function(q){var a=fqLive0(q);if(a)return a;var c=fzCanon(q);return c&&c!==String(q).toLowerCase()?fqLive0(c):""};
+var fzKb=function(q){var toks=fzTok(q).filter(function(t){return t.length>=3||fzMl(t)});if(!toks.length)return[];
+  return FQKB.map(function(e){var best=0;e.k.forEach(function(k){var ws=fzTok(k).filter(function(w){return w.length>=3||fzMl(w)});if(!ws.length)return;
+    if(ws.every(function(w){return toks.some(function(t){return fzMatch(t,w)})})){var s=ws.join("").length+ws.length;if(s>best)best=s}});return{e:e,s:best}}).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s})};
+var fqLocal0=fqLocal;
+fqLocal=function(q){var r=fzKb(q);if(r.length&&r[0].s>=5)return fzMl(q)?r[0].e.ml:r[0].e.en;return fqLocal0(q)};
+var fzAdd=function(key,list){FQKB.forEach(function(e){if(e.k.indexOf(key)>=0)list.forEach(function(x){if(e.k.indexOf(x)<0)e.k.push(x)})})};
+fzAdd("free",["vila","rupa","paisa","rate","how much","ethra rupa","ethra aakum"]);
+fzAdd("sign up",["thudangaam","engane thudangam","account undakkam","register cheyyaam","join cheyyaam"]);
+fzAdd("change password",["password maattam","password marannu","password mattan"]);
+fzAdd("register student",["kuttikale cherkkan","kuttiye cherkkan","student cherkkan","candidate cherkkan"]);
+fzAdd("certificate",["sarttificate","certificate engane","certificate edukkan"]);
+fzAdd("id card",["id card engane","idcard","identity"]);
+fzAdd("poster",["postar","poster engane"]);
+fzAdd("publish",["result idan","result publish","phalam idan"]);
+fzAdd("hide result",["result marakkan","phalam marakkan"]);
+fzAdd("judge mark",["mark idan","mark engane","mark kodukkan"]);
+fzAdd("appeal",["appeal engane","parathi"]);
+fzAdd("lock fest",["fest lock","fest poottan"]);
+fzAdd("offline",["net poyal","net illa"]);
+var fqFacts=function(){var S=fqS();if(!S||!S.progs||!S.cfg)return"";var hide=fqHide(),o=[];
+  o.push("Fest: "+((S.site&&S.site.title)||S.name)+((S.site&&S.site.tag)?" - "+S.site.tag:""));
+  o.push("Days: "+S.cfg.days+". Stages: "+S.cfg.stages.map(function(x){return x.name}).join(", ")+". Teams: "+S.cfg.teams.map(function(x){return x.name}).join(", ")+". Categories: "+S.cfg.cats.map(function(x){return x.name}).join(", ")+". Students: "+S.cands.length+".");
+  var by=function(a,b){var x=slotOfS(S,a.id),y=slotOfS(S,b.id);return(x?skey(x):9e9)-(y?skey(y):9e9)};
+  o.push("Programmes in schedule order (name, category | stage | time | status):\n"+S.progs.slice().sort(by).slice(0,90).map(function(p){var w=fqWhen(S,p,false);return p.n+" ("+catName(S,p.cat)+") | "+w.st+" | "+w.t+" | "+(p.status==="published"&&!hide?"result out":"result awaited")}).join("\n"));
+  if(hide)o.push("Results and points are hidden until the closing ceremony.");
+  else{var pubs=S.progs.filter(function(p){return p.status==="published"}).slice(0,40);
+    if(pubs.length)o.push("Published results:\n"+pubs.map(function(p){return p.n+" ("+catName(S,p.cat)+"): "+calcS(S,p).filter(function(r){return r.rank<=3}).map(function(r){var c=cOf(S,r.cid);return c?r.rank+" "+c.name+" ("+tOf(S,c.team).name+")":""}).filter(Boolean).join(", ")}).join("\n"));
+    var tp=teamPtsS(S);o.push("Team points: "+Object.entries(tp).sort(function(a,b){return b[1]-a[1]}).map(function(x){return tOf(S,x[0]).name+" "+x[1]}).join(", "))}
+  if((S.news||[]).length)o.push("News: "+S.news.slice(0,5).map(function(n){return n.txt}).join(" | "));
+  return o.join("\n").slice(0,6500)};
+var fqKbText=function(q){return fzKb(q||"").slice(0,3).map(function(x){return x.e.en}).join("\n\n").slice(0,3500)};
+var api1=api;
+api=async function(action,data){if(action==="ask"){try{data=Object.assign({},data,{facts:fqFacts(),kb:fqKbText(data&&data.q)})}catch(e){}}return api1(action,data)};
+}catch(e){console.warn("Mehfil FESTIQ part 3 failed",e)}
+</script>
 </body>
 </html>
