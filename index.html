@@ -3298,5 +3298,80 @@ fqAsk=async function(q){q=String(q||"").trim().slice(0,500);if(!q||FQ.busy)retur
   var J=/[\u0d00-\u0d7f]/.test(q)?FQ_JOKES_ML:FQ_JOKES_EN;FQ.busy=false;FQ.msgs.push({r:"a",t:J[Math.floor(Math.random()*J.length)]});fqRender()};
 }catch(e){console.warn("Mehfil FESTIQ part 1 failed",e)}
 </script>
+  <script>
+try{
+var fqS=function(){if(VIEW==="app"&&D)return D;if((VIEW==="public"||VIEW==="screen")&&PUBV)return pubS();return null};
+var fqHide=function(){if(VIEW==="app"&&D)return false;var S=pubS();return !!(S&&PUBV&&((PUBV.pub||S.locks.pub)==="results"))};
+var fqNorm=function(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u0d00-\u0d7f]+/g,"")};
+var fqEd=function(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+var fqFind=function(S,q){var nq=fqNorm(q),toks=q.toLowerCase().split(/[^a-z0-9\u0d00-\u0d7f]+/).filter(function(t){return t.length>=4});
+  var sc=S.progs.map(function(p){var n=fqNorm(p.n),s=0;
+    if(n&&nq.indexOf(n)>=0)s=100+n.length;
+    else{var pt=p.n.toLowerCase().split(/[^a-z0-9\u0d00-\u0d7f]+/).filter(function(t){return t.length>=3}),hit=0;
+      pt.forEach(function(w){if(toks.some(function(t){return t===w||(w.length>=5&&t.length>=5&&fqEd(t,w)<=1)||(w.length>=4&&t.length>=4&&(t.indexOf(w)>=0||w.indexOf(t)>=0))}))hit++});
+      s=pt.length?hit/pt.length*50:0}
+    return{p:p,s:s}}).filter(function(x){return x.s>=50}).sort(function(a,b){return b.s-a.s});
+  if(!sc.length)return[];var top=sc[0].s,r=sc.filter(function(x){return x.s===top}).map(function(x){return x.p});
+  var ct=S.cfg.cats.find(function(c){return nq.indexOf(fqNorm(c.name))>=0});if(ct){var f=r.filter(function(p){return p.cat===ct.id});if(f.length)r=f}
+  return r};
+var fqWhen=function(S,p,ml){var s=slotOfS(S,p.id);return{st:stageName(S,s?s.stage:p.stage),t:s?((S.cfg.days>1?(ml?"ദിവസം ":"Day ")+s.day+", ":"")+fmtMin(s.t)):(ml?"സമയം നിശ്ചയിച്ചിട്ടില്ല":"time not set")}};
+var fqLive=function(q){var S=fqS();if(!S||!S.progs||!S.cfg)return"";
+  var s=q.toLowerCase(),ml=/[\u0d00-\u0d7f]/.test(q),hide=fqHide(),nq=fqNorm(q);
+  var T=function(e,m){return ml?m:e},rx=function(r){return r.test(s)};
+  var bySlot=function(a,b){var x=slotOfS(S,a.id),y=slotOfS(S,b.id);return(x?skey(x):9e9)-(y?skey(y):9e9)};
+  var line=function(p){var w=fqWhen(S,p,ml);return "• "+p.n+" ("+catName(S,p.cat)+") · "+w.st+" · "+w.t};
+  var plc=function(r){return ml?r.rank+"-ാം സ്ഥാനം":ordn(r.rank)+" place"};
+  var fqRes=function(p){var base=p.n+" ("+catName(S,p.cat)+")";
+    if(hide)return base+": "+T("results will be announced at the closing ceremony.","ഫലം സമാപന ചടങ്ങിൽ പ്രഖ്യാപിക്കും.");
+    if(p.status!=="published")return base+": "+T("result not published yet.","ഫലം ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.");
+    var rows=calcS(S,p).filter(function(r){return r.rank<=3}).map(function(r){var cc=cOf(S,r.cid);return cc?["🥇","🥈","🥉"][r.rank-1]+" "+cc.name+" ("+tOf(S,cc.team).name+")"+(r.grade&&r.grade!=="—"?" · "+r.grade:""):""}).filter(Boolean);
+    return base+":\n"+rows.join("\n")};
+  var HOWTO=/\bhow (do|can|could|to|should|would)\b|എങ്ങനെ|engane/,NEXT=/\b(next|up ?next|upcoming|now|currently|ongoing|running|what'?s on|whats on)\b|അടുത്ത|ഇനി|ഇപ്പോൾ|നടക്കുന്ന|adutha|\bippol|\bippo\b/,LEAD=/leaderboard|standings?|\bpoints?\b|leading|who is (winning|ahead)|which team|ranking|പോയിന്റ്|മുന്നിൽ|ലീഡ്|ഏത് ടീം|munnil/,RES=/result|winner|\bwon\b|who got|first place|second place|third place|1st|2nd|3rd|topper|ഫലം|റിസൾട്ട്|വിജയി|ജയിച്ച|ഒന്നാം|രണ്ടാം|മൂന്നാം|phalam|vijayi|jayichu/,NEWS=/news|announcement|notice|latest|വാർത്ത|അറിയിപ്പ്|vartha|ariyippu/,SCH=/\bwhen\b|what time|timing|schedule|timetable|\bstarts?\b|stage|venue|where|\bhall\b|\btime\b|സമയം|എപ്പോൾ|എപ്പോ|സ്റ്റേജ്|വേദി|ഷെഡ്യൂൾ|എവിടെ|നടക്കും|eppo|eppol|samayam|vedhi|evide/,COUNT=/how many|total number|എത്ര/;
+  var cm=q.match(/(?:^|\D)(\d{3,6})(?:\D|$)/),c=cm?S.cands.find(function(x){return x.chest===+cm[1]}):null,found=fqFind(S,q);
+  if(c&&(VIEW==="app"||(S.site&&S.site.sec&&S.site.sec.me))){
+    var mine=S.progs.filter(function(p){return p.parts.indexOf(c.id)>=0}).sort(bySlot);
+    var ls=mine.slice(0,8).map(function(p){var w=fqWhen(S,p,ml),r=(!hide&&p.status==="published")?calcS(S,p).find(function(x){return x.cid===c.id}):null;
+      return "• "+p.n+" · "+w.st+" · "+w.t+(r?" · "+plc(r)+(r.grade&&r.grade!=="—"?" · "+r.grade:""):(p.status==="published"&&!hide?"":T(" · result awaited"," · ഫലം വരാനുണ്ട്")))});
+    return c.name+" ("+T("chest ","ചെസ്റ്റ് ")+c.chest+") · "+T("Team ","ടീം ")+tOf(S,c.team).name+" · "+catName(S,c.cat)+"\n"+(ls.length?ls.join("\n"):T("No programmes yet.","പരിപാടികൾ ഇല്ല."))+(VIEW==="public"?"\n"+T("Use the My result box at the top for marks, ID card and certificates.","മാർക്ക്, ഐഡി കാർഡ്, സർട്ടിഫിക്കറ്റ് എന്നിവയ്ക്ക് മുകളിലെ My result പെട്ടി ഉപയോഗിക്കൂ."):"")}
+  if(HOWTO.test(s)&&!found.length&&!COUNT.test(s))return"";
+  if(rx(RES)){
+    if(found.length)return found.slice(0,3).map(function(p){return fqRes(p)}).join("\n\n");
+    if(hide)return T("Results will be announced at the closing ceremony. 🤫","ഫലം സമാപന ചടങ്ങിൽ പ്രഖ്യാപിക്കും. 🤫");
+    var pubs=S.progs.filter(function(p){return p.status==="published"});
+    if(!pubs.length)return T("No result has been published yet.","ഇതുവരെ ഒരു ഫലവും പ്രസിദ്ധീകരിച്ചിട്ടില്ല.");
+    pubs.sort(function(a,b){return(b.pubT||0)-(a.pubT||0)});
+    return T("Latest results ("+pubs.length+" of "+S.progs.length+" published):","പുതിയ ഫലങ്ങൾ ("+S.progs.length+"-ൽ "+pubs.length+" എണ്ണം പ്രസിദ്ധീകരിച്ചു):")+"\n\n"+pubs.slice(0,3).map(function(p){return fqRes(p)}).join("\n\n")}
+  if(rx(LEAD)){
+    if(hide)return T("Points are hidden until the closing ceremony. 🤫","പോയിന്റ് നില സമാപന ചടങ്ങ് വരെ മറച്ചിരിക്കുന്നു. 🤫");
+    var tp=teamPtsS(S),ord=Object.entries(tp).sort(function(a,b){return b[1]-a[1]});
+    if(!ord.length)return T("No teams yet.","ടീമുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.");
+    var np=S.progs.filter(function(p){return p.status==="published"}).length;
+    return T("Leaderboard","പോയിന്റ് നില")+" ("+np+"/"+S.progs.length+"):\n"+ord.map(function(x,i){return(i+1)+". "+tOf(S,x[0]).name+" · "+x[1]+T(" pts"," പോയിന്റ്")}).join("\n")}
+  if(rx(NEXT)&&!found.length){
+    if(!S.progs.length)return T("No programmes yet.","പരിപാടികൾ ഇതുവരെ ചേർത്തിട്ടില്ല.");
+    var pend=S.progs.filter(function(p){return p.status!=="published"&&slotOfS(S,p.id)}).sort(bySlot).slice(0,5);
+    if(!pend.length)return T("All programmes have their results out. 🎉","എല്ലാ പരിപാടികളുടെയും ഫലം വന്നു കഴിഞ്ഞു. 🎉");
+    return T("Coming up next (results not out yet):","അടുത്ത പരിപാടികൾ (ഫലം ഇനിയും വരാനുള്ളവ):")+"\n"+pend.map(line).join("\n")}
+  if(rx(SCH)||found.length){
+    if(found.length)return found.slice(0,4).sort(bySlot).map(function(p){return line(p)+(p.status==="published"&&!hide?T(" · result out"," · ഫലം വന്നു"):"")}).join("\n");
+    var st=S.cfg.stages.find(function(x){return nq.indexOf(fqNorm(x.name))>=0});
+    if(st){var arr=S.progs.filter(function(p){var sl=slotOfS(S,p.id);return(sl?sl.stage:p.stage)===st.id}).sort(bySlot);
+      if(!arr.length)return T(st.name+" has no programmes yet.",st.name+"-ൽ ഇതുവരെ പരിപാടികൾ ഇല്ല.");
+      return st.name+" ("+arr.length+"):\n"+arr.slice(0,10).map(function(p){var w=fqWhen(S,p,ml);return "• "+w.t+" · "+p.n+" ("+catName(S,p.cat)+")"}).join("\n")+(arr.length>10?"\n"+T("…and "+(arr.length-10)+" more. Open the Schedule page for all.","…ഇനിയും "+(arr.length-10)+" എണ്ണം. മുഴുവൻ കാണാൻ Schedule പേജ് നോക്കൂ."):"")}
+    if(!S.sched||!S.sched.length)return T("The schedule is not ready yet.","ഷെഡ്യൂൾ ഇതുവരെ തയ്യാറായിട്ടില്ല.");
+    return T("The schedule has "+S.sched.length+" programmes on "+S.cfg.stages.length+" stages"+(S.cfg.days>1?" over "+S.cfg.days+" days":"")+". Ask me about any programme or stage and I will tell you the time.","ഷെഡ്യൂളിൽ "+S.sched.length+" പരിപാടികളും "+S.cfg.stages.length+" സ്റ്റേജുകളും ഉണ്ട്"+(S.cfg.days>1?" ("+S.cfg.days+" ദിവസം)":"")+". ഏതെങ്കിലും പരിപാടിയുടെയോ സ്റ്റേജിന്റെയോ പേര് ചോദിച്ചാൽ സമയം പറയാം.")}
+  if(rx(NEWS)){var nw=(S.news||[]).slice(0,3);return nw.length?T("Latest news:","പുതിയ വാർത്തകൾ:")+"\n"+nw.map(function(n){return "• "+n.txt}).join("\n"):T("No news yet.","വാർത്തകൾ ഇതുവരെ ഇല്ല.")}
+  if(rx(COUNT))return T("Students: "+S.cands.length+" · Teams: "+S.cfg.teams.length+" · Programmes: "+S.progs.length+" · Stages: "+S.cfg.stages.length,"കുട്ടികൾ: "+S.cands.length+" · ടീമുകൾ: "+S.cfg.teams.length+" · പരിപാടികൾ: "+S.progs.length+" · സ്റ്റേജുകൾ: "+S.cfg.stages.length);
+  return""};
+var fqAsk1=fqAsk;
+fqAsk=async function(q){q=String(q||"").trim().slice(0,500);if(!q||FQ.busy)return;
+  if(typeof fqPrivate==="function"&&fqPrivate(q))return fqAsk1(q);
+  var a="";try{a=fqLive(q)}catch(e){console.warn("FESTIQ live",e)}
+  if(!a)return fqAsk1(q);
+  FQ.msgs.push({r:"u",t:q});FQ.busy=true;fqRender();await new Promise(function(r){setTimeout(r,400)});FQ.busy=false;FQ.msgs.push({r:"a",t:a});fqRender()};
+var fqChips1=fqChips;
+fqChips=function(){var base=fqChips1(),S=fqS();if(!S||!S.progs||!S.progs.length)return base;return["What's next?","Who is leading?","Latest news"].concat(base).slice(0,6)};
+}catch(e){console.warn("Mehfil FESTIQ part 2 failed",e)}
+</script>
 </body>
 </html>
